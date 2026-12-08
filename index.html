@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SaveCircle — Rotating Savings Circles on Pi</title>
+  <meta name="description" content="SaveCircle lets Pioneers run transparent rotating savings circles (arisan) together and settle each round in Pi.">
+  <link rel="stylesheet" href="styles.css">
+  <!--
+    PI-INTEGRATION (1/4): Pi SDK script tag.
+    Required on every page that calls the Pi SDK. Loads `window.Pi` inside Pi Browser.
+    Source: https://raw.githubusercontent.com/pi-apps/pi-platform-docs/master/SDK_reference.md
+  -->
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" data-nav="landing" aria-label="SaveCircle home">
+      <!-- Text logo on purpose: Mainnet Listing Guidelines forbid misusing Pi branding. -->
+      <span class="brand-mark" aria-hidden="true">&#9675;</span> SaveCircle
+    </a>
+    <nav class="topnav">
+      <a href="#" data-nav="landing">Home</a>
+      <a href="#how" data-nav="landing" class="nav-how">How it works</a>
+      <a href="#" data-nav="dashboard">My Circles</a>
+      <button id="btn-signin" class="btn btn-primary" type="button">Sign in with Pi</button>
+      <span id="user-chip" class="user-chip" hidden></span>
+    </nav>
+  </header>
+
+  <main>
+    <!--
+      PINET RULE (verified): the landing page must be fully usable WITHOUT Pi login.
+      PiNet visitors (ordinary browsers) can browse public circles; Pi.authenticate is
+      only invoked when the user chooses to join / create / contribute. A login wall
+      on first visit would disqualify the app from PiNet.
+      Source: PiNet Developer Guide (pi-apps.github.io).
+    -->
+    <section id="view-landing" class="view">
+      <div class="hero">
+        <h1>Save together, in Pi.</h1>
+        <p class="lede">SaveCircle is a rotating savings circle for Pioneers.
+          A group agrees on a small amount, everyone contributes each round,
+          and one member takes the pot each round — in order, transparently, in Pi.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary btn-large" type="button" data-action="join">Sign in with Pi to join a circle</button>
+          <a class="btn btn-ghost btn-large" href="#how">How it works</a>
+        </div>
+        <p id="pi-status" class="pi-status">Checking Pi Browser…</p>
+      </div>
+
+      <div id="how" class="how">
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><strong>Create or join a circle.</strong> Pick an amount in Pi and a round length (weekly or monthly).</li>
+          <li><strong>Contribute each round.</strong> Everyone pays their share in Pi before the round closes.</li>
+          <li><strong>One member takes the pot.</strong> The pot rotates in a fixed, public order — no surprises.</li>
+        </ol>
+      </div>
+
+      <div class="public-circles">
+        <h2>Public circles you can preview</h2>
+        <p class="muted">No sign-in needed to look around. Sign in with Pi to join.</p>
+        <div id="public-list" class="circle-grid"></div>
+      </div>
+
+      <div class="why">
+        <h2>Why SaveCircle</h2>
+        <ul>
+          <li><strong>Real utility:</strong> rotating savings (arisan) is how millions of people in Indonesia, Nigeria and the Philippines already save together.</li>
+          <li><strong>Transparent:</strong> every contribution and every payout is visible to all members.</li>
+          <li><strong>Pi-native:</strong> sign in with your Pi account, settle in Pi — no other login, no other currency.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="view-dashboard" class="view" hidden>
+      <h1>My Circles</h1>
+      <p class="muted">Circles you created or joined. Data is stored on your device in this foundation build.</p>
+      <div id="my-list" class="circle-grid"></div>
+      <button class="btn btn-primary" type="button" data-action="show-create">+ Create a circle</button>
+    </section>
+
+    <section id="view-create" class="view" hidden>
+      <h1>Create a circle</h1>
+      <form id="form-create">
+        <label>Circle name
+          <input name="name" type="text" maxlength="60" required placeholder="e.g. Weekend Savers">
+        </label>
+        <label>Contribution per round (in Pi)
+          <input name="amount" type="number" min="0.1" step="0.1" required placeholder="e.g. 5">
+        </label>
+        <label>Round length
+          <select name="cycleDays">
+            <option value="7">Weekly (7 days)</option>
+            <option value="30">Monthly (30 days)</option>
+          </select>
+        </label>
+        <label>Members (including you)
+          <input name="members" type="number" min="2" max="30" value="5" required>
+        </label>
+        <button class="btn btn-primary" type="submit">Create circle</button>
+        <button class="btn btn-ghost" type="button" data-action="show-dashboard">Cancel</button>
+      </form>
+      <p class="muted">Creating a circle requires Pi sign-in (username scope). No payment is taken to create a circle.</p>
+    </section>
+
+    <section id="view-circle" class="view" hidden>
+      <button class="btn btn-ghost" type="button" data-action="show-dashboard">&larr; Back to My Circles</button>
+      <h1 id="circle-name"></h1>
+      <p id="circle-meta" class="muted"></p>
+      <p id="circle-pot" class="pot-box"></p>
+      <p id="circle-next" class="muted"></p>
+      <h2>Rotation order</h2>
+      <ol id="circle-rotation" class="rotation"></ol>
+      <h2>This round</h2>
+      <p id="circle-round" class="muted"></p>
+      <div id="circle-members" class="members"></div>
+      <div class="circle-actions">
+        <button id="btn-contribute" class="btn btn-primary" type="button">Contribute this round (Pi)</button>
+        <button id="btn-invite" class="btn btn-ghost" type="button">Invite friends</button>
+        <button id="btn-advance-round" class="btn btn-ghost" type="button" hidden>Close round early</button>
+        <button id="btn-delete-circle" class="btn btn-danger" type="button" hidden>Delete circle</button>
+      </div>
+      <p id="pay-note" class="muted"></p>
+      <h2>Round history</h2>
+      <ul id="circle-history" class="history"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="privacy-policy.html">Privacy Policy</a>
+    <span aria-hidden="true">·</span>
+    <span>SaveCircle is an independent Pi Next hackathon entry. Not affiliated with Pi Network.</span>
+    <span aria-hidden="true">·</span>
+    <span id="foot-mode" class="muted"></span>
+  </footer>
+
+  <script>
+    /*
+     * PI-INTEGRATION (2/4): SDK init.
+     * Call Pi.init before any other Pi SDK method. `sandbox: true` while testing
+     * against sandbox.minepi.com (set from the Developer Portal dev URL).
+     * In production (PiNet / Pi Browser Mainnet) this must be sandbox: false.
+     * TODO-PI (main build): flip SANDBOX to false after the app is registered
+     * in the Developer Portal and a Mainnet App Wallet exists.
+     */
+    var SANDBOX = true; // foundation default: sandbox
+    if (typeof window.Pi !== 'undefined') {
+      Pi.init({ version: "2.0", sandbox: SANDBOX });
+    }
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

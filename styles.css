@@ -1,0 +1,186 @@
+/* SaveCircle — foundation styles. Mobile-first, clean, professional UI.
+   Pi Browser is mobile-first; every view must work on a phone screen.
+   Brand colour is our own purple (not the Pi logo, per trademark guidelines). */
+:root {
+  --purple: #6c3fb5;
+  --purple-dark: #532e92;
+  --ink: #1d1a24;
+  --muted: #6b6575;
+  --line: #e4e0ea;
+  --bg: #faf8fc;
+  --card: #ffffff;
+  --ok: #1e7d4f;
+  --warn: #9a6a00;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.55;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand-mark { color: var(--purple); }
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.topnav a { color: var(--ink); text-decoration: none; font-size: 0.95rem; }
+.topnav a:hover { text-decoration: underline; }
+
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+
+h1 { font-size: 1.7rem; line-height: 1.2; margin: 0.4em 0; }
+h2 { font-size: 1.25rem; margin: 1.4em 0 0.5em; }
+
+.muted { color: var(--muted); font-size: 0.95rem; }
+
+.btn {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  padding: 10px 16px;
+}
+
+.btn-primary { background: var(--purple); color: #fff; }
+.btn-primary:hover { background: var(--purple-dark); }
+.btn-ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+.btn-large { padding: 12px 20px; font-size: 1.05rem; }
+
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.hero { padding: 28px 0 8px; }
+.lede { font-size: 1.12rem; color: #3a3444; max-width: 34rem; }
+.hero-cta { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0 8px; }
+.pi-status { font-size: 0.9rem; color: var(--muted); }
+
+.steps { padding-left: 1.2rem; }
+.steps li { margin: 10px 0; }
+
+.circle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.circle-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.circle-card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.circle-card p { margin: 4px 0; font-size: 0.95rem; }
+
+.tag {
+  display: inline-block;
+  font-size: 0.8rem;
+  background: #efe8f8;
+  color: var(--purple-dark);
+  border-radius: 999px;
+  padding: 2px 10px;
+  margin-right: 6px;
+}
+
+form label { display: block; margin: 12px 0; font-weight: 600; }
+form input, form select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.rotation li { margin: 6px 0; }
+.members { display: grid; gap: 8px; margin: 10px 0; }
+.member-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.paid { color: var(--ok); font-weight: 700; }
+.unpaid { color: var(--warn); font-weight: 700; }
+
+.circle-actions { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+
+.btn-danger { background: transparent; border-color: #d9a5a5; color: #8f2b2b; }
+
+.pot-box {
+  background: #efe8f8;
+  border: 1px solid #d9c9f0;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-weight: 600;
+  color: var(--purple-dark);
+}
+
+.history { padding-left: 1.2rem; }
+.history li { margin: 6px 0; }
+
+.user-chip {
+  background: #efe8f8;
+  color: var(--purple-dark);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.footer {
+  max-width: 860px;
+  margin: 24px auto 0;
+  padding: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  color: var(--muted);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 560px) {
+  .nav-how { display: none; } /* keep Home + My Circles reachable on phones */
+  .topnav a { font-size: 0.88rem; }
+  h1 { font-size: 1.45rem; }
+}
