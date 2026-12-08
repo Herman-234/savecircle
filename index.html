@@ -24,11 +24,15 @@
       <a href="#how" data-nav="landing" class="nav-how">How it works</a>
       <a href="#" data-nav="dashboard">My Circles</a>
       <button id="btn-signin" class="btn btn-primary" type="button">Sign in with Pi</button>
+      <button id="btn-signout" class="btn btn-ghost" type="button" hidden>Sign out</button>
       <span id="user-chip" class="user-chip" hidden></span>
     </nav>
   </header>
 
   <main>
+    <!-- Shown only when the saved store was corrupted and backed up (see app.js load()). -->
+    <div id="store-warning" class="store-warning" hidden></div>
+
     <!--
       PINET RULE (verified): the landing page must be fully usable WITHOUT Pi login.
       PiNet visitors (ordinary browsers) can browse public circles; Pi.authenticate is
@@ -37,6 +41,12 @@
       Source: PiNet Developer Guide (pi-apps.github.io).
     -->
     <section id="view-landing" class="view">
+      <!-- Invite deep-link (?join=<circleId>): shown only when the URL carries a join link. -->
+      <div id="join-banner" class="join-banner" hidden>
+        <span id="join-text"></span>
+        <button id="btn-join-banner" class="btn btn-primary" type="button">Join this circle</button>
+      </div>
+
       <div class="hero">
         <h1>Save together, in Pi.</h1>
         <p class="lede">SaveCircle is a rotating savings circle for Pioneers.
@@ -109,6 +119,7 @@
       <button class="btn btn-ghost" type="button" data-action="show-dashboard">&larr; Back to My Circles</button>
       <h1 id="circle-name"></h1>
       <p id="circle-meta" class="muted"></p>
+      <p id="circle-note" class="muted" hidden></p>
       <p id="circle-pot" class="pot-box"></p>
       <p id="circle-next" class="muted"></p>
       <h2>Rotation order</h2>
@@ -118,6 +129,7 @@
       <div id="circle-members" class="members"></div>
       <div class="circle-actions">
         <button id="btn-contribute" class="btn btn-primary" type="button">Contribute this round (Pi)</button>
+        <button id="btn-join-circle" class="btn btn-primary" type="button" hidden>Join this circle</button>
         <button id="btn-invite" class="btn btn-ghost" type="button">Invite friends</button>
         <button id="btn-advance-round" class="btn btn-ghost" type="button" hidden>Close round early</button>
         <button id="btn-delete-circle" class="btn btn-danger" type="button" hidden>Delete circle</button>
