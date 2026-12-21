@@ -63,6 +63,12 @@ https://herman-234.github.io/savecircle/
 - **Next payout visible** — every member sees exactly which round they receive the pot.
 - **Countdown** — "Round closes in X days" on every circle page.
 - **Invite loop** — `Pi.openShareDialog` grows circles.
+  - **Known limitation (this build):** circles live only on each device
+    (localStorage, no server yet), so an invite link (`?join=<circleId>`)
+    only works when the recipient opens it on a device/browser that
+    already has that circle. Cross-device invites need shared storage
+    (server / Pi Platform API) — the server stub in `server/approve.js`
+    is the starting point, and the API key decision is the parent's.
 - **Rotation itself** — members return every round by construction.
 
 Full judge-criteria mapping: see `LISTING-CHECKLIST.md`.
