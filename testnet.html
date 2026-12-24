@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SaveCircle Testnet — Daftar Penerima Tes</title>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;padding:24px;background:#faf7ff;color:#241335}
+  .card{max-width:520px;margin:0 auto;background:#fff;border:1px solid #e5dbf5;border-radius:16px;padding:24px}
+  h1{font-size:22px;margin:0 0 8px} p{line-height:1.5}
+  button{background:#6d28a8;color:#fff;border:0;border-radius:12px;padding:16px 20px;font-size:17px;width:100%;cursor:pointer}
+  button:disabled{opacity:.5}
+  #out{margin-top:16px;word-break:break-all;background:#f4eefc;border-radius:12px;padding:14px;display:none}
+  .small{font-size:13px;color:#5b4a73}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>SaveCircle Testnet</h1>
+  <p>Halaman tes resmi SaveCircle. Ketuk tombol di bawah di dalam <b>Pi Browser</b> untuk mendaftar sebagai penerima transaksi tes (Test-Pi, bukan Pi asli, gratis).</p>
+  <button id="btn" type="button">Daftar dengan Pi</button>
+  <div id="out"></div>
+  <p class="small">Sesudah berhasil, screenshot layar ini dan kirim ke pengundang Anda. Jangan pernah mengirim passphrase ke siapa pun.</p>
+</div>
+<script>
+  if (typeof window.Pi !== 'undefined') { Pi.init({ version: '2.0', sandbox: false }); }
+  var btn = document.getElementById('btn'), out = document.getElementById('out');
+  function show(html){ out.style.display='block'; out.innerHTML=html; }
+  btn.addEventListener('click', function(){
+    if (typeof window.Pi === 'undefined') { show('Buka halaman ini di dalam <b>Pi Browser</b> ya.'); return; }
+    btn.disabled = true; show('Menghubungkan ke Pi…');
+    Pi.authenticate(['username','payments'], function(payment){
+      show('Ada pembayaran tes yang belum selesai: ' + payment.identifier + '. Hubungi pengundang Anda.');
+    }).then(function(auth){
+      return fetch('/api/register', { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ uid: auth.user.uid, username: auth.user.username, accessToken: auth.accessToken }) })
+        .then(function(r){ return r.json().then(function(j){ return { ok:r.ok, j:j }; }); })
+        .then(function(res){
+          if (res.ok && res.j.registered) {
+            show('<b>Terdaftar ✅</b><br>Username: ' + auth.user.username + '<br>UID: ' + auth.user.uid +
+                 '<br>Screenshot layar ini dan kirim ke pengundang Anda.');
+          } else {
+            show('Gagal mencatat: ' + (res.j.error || 'coba lagi') + '<br>UID: ' + auth.user.uid);
+          }
+        });
+    }).catch(function(e){ show('Gagal: ' + (e && e.message ? e.message : e)); btn.disabled=false; });
+  });
+</script>
+</body>
+</html>

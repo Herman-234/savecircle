@@ -1,0 +1,1 @@
+{"dependencies":{"@stellar/stellar-sdk":"^13.0.0"},"description":"SaveCircle — rotating savings circles on Pi (static frontend + Vercel serverless A2U testnet endpoint)","name":"savecircle","private":true,"version":"1.0.0"}
