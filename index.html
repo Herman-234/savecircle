@@ -64,7 +64,8 @@
         <ol class="steps">
           <li><strong>Create or join a circle.</strong> Pick an amount in Pi and a round length (weekly or monthly).</li>
           <li><strong>Contribute each round.</strong> Everyone pays their share in Pi before the round closes.</li>
-          <li><strong>One member takes the pot.</strong> The pot rotates in a fixed, public order — no surprises.</li>
+          <li><strong>One member takes the pot.</strong> The pot rotates in a fixed, public order. The receiver gets only what was actually collected — SaveCircle does not guarantee a payout if a member does not pay.</li>
+          <li><strong>Check every receipt.</strong> Each contribution is recorded with its round, amount, payment ID and transaction ID, so members can reconcile the previous round against their Pi receipts and see their next due date.</li>
         </ol>
       </div>
 
@@ -135,6 +136,13 @@
         <button id="btn-delete-circle" class="btn btn-danger" type="button" hidden>Delete circle</button>
       </div>
       <p id="pay-note" class="muted"></p>
+      <h2>Your next due date</h2>
+      <p id="circle-due" class="pot-box"></p>
+      <h2>Payment record &amp; receipts</h2>
+      <p class="muted">Reconcile each round against the Pi payment ID / transaction ID on your receipt. A retry of the same payment cannot credit the same round twice.</p>
+      <ul id="circle-receipts" class="history"></ul>
+      <h2>If a round is unpaid or disputed</h2>
+      <div id="circle-dispute" class="pot-box"></div>
       <h2>Round history</h2>
       <ul id="circle-history" class="history"></ul>
     </section>
@@ -154,10 +162,10 @@
      * Call Pi.init before any other Pi SDK method. `sandbox: true` while testing
      * against sandbox.minepi.com (set from the Developer Portal dev URL).
      * In production (PiNet / Pi Browser Mainnet) this must be sandbox: false.
-     * TODO-PI (main build): flip SANDBOX to false after the app is registered
-     * in the Developer Portal and a Mainnet App Wallet exists.
+     * Mainnet registration/App Wallet/API key are owner-only Developer Console
+     * steps; until they exist no real transfer is claimed as confirmed.
      */
-    var SANDBOX = true; // foundation default: sandbox
+    var SANDBOX = false; // production Mainnet (Pi Developer Support feedback 24 Dec 2026)
     if (typeof window.Pi !== 'undefined') {
       Pi.init({ version: "2.0", sandbox: SANDBOX });
     }

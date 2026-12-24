@@ -18,15 +18,21 @@ Community Engagement award measures (engagement + retention + traction).
 1. **Create or join a circle** — pick an amount in Pi and a round length (weekly or monthly).
 2. **Contribute each round** — everyone pays their share in Pi before the round closes.
 3. **One member takes the pot** — the pot rotates in a fixed, public order. When
-   every member has paid, the round closes automatically and the pot moves to the
-   next receiver. Round history is kept on the circle page.
+   every member has paid, the round closes automatically. SaveCircle does **not**
+   guarantee a payout: if a member does not pay, the receiver gets only what was
+   actually collected, and history names who was unpaid.
+4. **Reconcile receipts** — every contribution records round, amount, payment ID
+   and transaction ID; members see their next due date and can reconcile the
+   previous round against Pi Wallet receipts. Retries are idempotent
+   (`server/payment-ledger.js`): the same payment cannot credit a round twice.
 
 ## Tech
 
 - **Static web app, no build step, no backend** — `index.html` + `app.js` + `styles.css`.
-- **Pi integration:** Pi SDK (`Pi.init` v2.0, sandbox during development),
-  `Pi.authenticate(['username','payments'])`, `Pi.createPayment` (sandbox demo +
-  server stub in `server/approve.js` for real Mainnet approval/completion),
+- **Pi integration:** Pi SDK (`Pi.init` v2.0, `sandbox: false` in production),
+  `Pi.authenticate(['username','payments'])`, `Pi.createPayment` (server in
+  `server/approve.js` for Mainnet approval/completion once the owner registers
+  the app/App Wallet/API key in Developer Console and the server is deployed),
   `Pi.openShareDialog` (invite loop).
 - **PiNet-ready:** the landing page works with NO login; Pi sign-in is only asked
   when joining, creating or contributing.

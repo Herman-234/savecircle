@@ -120,6 +120,8 @@
           }
         });
       });
+      c.receipts = Array.isArray(c.receipts) ? c.receipts : [];
+      c.history = Array.isArray(c.history) ? c.history : [];
       c.paidOnTime = c.paidOnTime || {};
       Object.keys(c.paidOnTime).forEach(function (key) {
         var val = c.paidOnTime[key];
@@ -292,7 +294,7 @@
       var memo = 'SaveCircle contribution — ' + circle.name + ' (round ' + circle.currentCycle + ')';
       if (!PI_AVAILABLE()) {
         // Demo mode: simulate the round contribution locally, labelled as such.
-        var advanced = markPaid(circle, state.me ? state.me.uid : 'demo');
+        var advanced = markPaid(circle, state.me ? state.me.uid : 'demo', { status: 'demo-simulated', paymentId: 'demo-' + circle.id + '-' + circle.currentCycle + '-' + (state.me ? state.me.uid : 'demo') });
         render();
         openCircle(circle.id); // refresh the detail view (round/history/streak)
         // Note AFTER openCircle — openCircle clears #pay-note.
@@ -325,7 +327,7 @@
                   'Server completion failed (HTTP ' + res.status + '). Payment not confirmed — try again.';
                 return;
               }
-              var advanced = markPaid(circle, state.me.uid);
+              var advanced = markPaid(circle, state.me.uid, { status: res.skipped ? 'submitted-unconfirmed' : 'confirmed', paymentId: paymentId, txid: txid });
               render();
               openCircle(circle.id); // refresh the detail view (round/history/streak)
               // Note AFTER openCircle — openCircle clears #pay-note.
@@ -456,7 +458,10 @@
     // the auto-advance path has everyone paid, so collected == target;
     // a manual early close may have only some members paid, and the
     // history must say so instead of recording the full pot as received.
-    var paidCount = Object.keys(circle.contributions[String(circle.currentCycle)] || {}).length;
+    var paidMap = circle.contributions[String(circle.currentCycle)] || {};
+    var paidMembers = circle.members.filter(function (m) { return !!paidMap[m.uid]; });
+    var unpaidMembers = circle.members.filter(function (m) { return !paidMap[m.uid]; });
+    var paidCount = paidMembers.length;
     circle.history = circle.history || [];
     circle.history.push({
       round: circle.currentCycle,
@@ -464,6 +469,11 @@
       receiverName: receiverName(circle),
       pot: paidCount * circle.amount,
       potTarget: potSize(circle),
+      paidMembers: paidMembers.map(function (m) { return m.username; }),
+      unpaidMembers: unpaidMembers.map(function (m) { return m.username; }),
+      receipts: (circle.receipts || []).filter(function (r) { return r.round === circle.currentCycle; }),
+      dueDate: roundDueDate(circle).getTime(),
+      closedReason: unpaidMembers.length ? 'closed-with-unpaid-members' : 'all-members-paid',
       completedAt: Date.now()
     });
     circle.currentCycle += 1;
@@ -473,19 +483,36 @@
     save(state);
   }
 
-  function markPaid(circle, uid) {
+  function receiptKey(circle, uid) {
+    return circle.id + ':round-' + circle.currentCycle + ':' + uid;
+  }
+  function markPaid(circle, uid, receiptInfo) {
     // Samples are read-only (P1-3): nothing can ever be marked paid in one.
     if (circle.sample) return false;
     var key = String(circle.currentCycle);
     circle.contributions[key] = circle.contributions[key] || {};
-    // Idempotent: paying twice in the same round must not double-count the
-    // streak or the payment (a second real Pi payment would be a second
-    // charge — the button is also disabled once paid; see openCircle).
-    if (circle.contributions[key][uid]) return false;
+    circle.receipts = circle.receipts || [];
+    receiptInfo = receiptInfo || {};
+    // Idempotent retry (Pi feedback 24 Dec): the same member/round, paymentId
+    // or txid can never credit this round twice, even if completion is retried
+    // after a reload/network failure.
+    var duplicate = !!circle.contributions[key][uid] || circle.receipts.some(function (r) {
+      return r.idempotencyKey === receiptKey(circle, uid) ||
+        (!!receiptInfo.paymentId && r.paymentId === receiptInfo.paymentId) ||
+        (!!receiptInfo.txid && r.txid === receiptInfo.txid);
+    });
+    if (duplicate) return false;
     // On-time check BEFORE marking: the streak only counts payments made
     // before this round's due date (P1-5).
     var onTime = Date.now() <= roundDueDate(circle).getTime();
     circle.contributions[key][uid] = true;
+    var payer = circle.members.find(function (m) { return m.uid === uid; });
+    circle.receipts.push({
+      idempotencyKey: receiptKey(circle, uid), round: circle.currentCycle,
+      uid: uid, username: payer ? payer.username : uid, amount: circle.amount,
+      paymentId: receiptInfo.paymentId || null, txid: receiptInfo.txid || null,
+      status: receiptInfo.status || 'recorded', at: Date.now()
+    });
     recordStreak(circle, uid, onTime);
     save(state);
     // Rotation rule: when every REAL member has paid, the round closes and
@@ -517,7 +544,7 @@
       rotation: [me.uid],
       currentCycle: 1,
       contributions: { '1': {} },
-      history: [],
+      history: [], receipts: [],
       createdAt: Date.now(),
       roundStartedAt: Date.now()
     };
@@ -816,13 +843,48 @@
       var li = document.createElement('li');
       // A manually closed round may have collected less than the full pot
       // (M2) — show both numbers instead of pretending the full pot arrived.
-      li.textContent = (entry.potTarget && entry.pot < entry.potTarget)
+      var reconcile = ' · Paid: ' + ((entry.paidMembers || []).join(', ') || '—') +
+        ' · Unpaid: ' + ((entry.unpaidMembers || []).join(', ') || 'none') +
+        ' · Receipts: ' + ((entry.receipts || []).map(function (r) { return r.username + ' ' + r.amount + ' Pi' + (r.txid ? ' tx ' + r.txid : r.paymentId ? ' payment ' + r.paymentId : ''); }).join('; ') || 'none recorded');
+      li.textContent = ((entry.potTarget && entry.pot < entry.potTarget)
         ? 'Round ' + entry.round + ' — ' + entry.pot + ' of ' + entry.potTarget + ' Pi to ' + entry.receiverName +
           ' (closed early, partial) (' + new Date(entry.completedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ')'
         : 'Round ' + entry.round + ' — ' + entry.pot + ' Pi to ' + entry.receiverName +
-          ' (' + new Date(entry.completedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ')';
+          ' (' + new Date(entry.completedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ')') + reconcile;
       hist.appendChild(li);
     });
+    // Next due date for THIS member (Pi feedback): if already paid, show the
+    // following round's due date; otherwise this round's due date.
+    var dueEl = el('circle-due');
+    if (dueEl) {
+      var fmt = function (d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
+      if (!isMember) dueEl.textContent = 'Join this circle to see your personal next due date. Current round due: ' + fmt(roundDueDate(c)) + '.';
+      else if (paidThisRound) dueEl.textContent = 'Paid for round ' + c.currentCycle + '. Your next contribution is due ' + fmt(new Date(roundDueDate(c).getTime() + c.cycleDays * 86400000)) + ' (round ' + (c.currentCycle + 1) + ', ' + c.amount + ' Pi).';
+      else dueEl.textContent = 'Your next contribution: ' + c.amount + ' Pi for round ' + c.currentCycle + ', due ' + fmt(roundDueDate(c)) + (dl < 0 ? ' — overdue.' : '.');
+    }
+    // Payment record / receipt reconciliation, newest first. Previous-round
+    // history below carries the same receipts plus paid/unpaid names.
+    var recEl = el('circle-receipts');
+    if (recEl) {
+      recEl.innerHTML = '';
+      var receipts = (c.receipts || []).slice().reverse();
+      if (!receipts.length) recEl.innerHTML = '<li class="muted">No payment receipts recorded yet.</li>';
+      receipts.forEach(function (r) {
+        var li = document.createElement('li');
+        li.textContent = 'Round ' + r.round + ' — ' + r.username + ' paid ' + r.amount + ' Pi · ' + r.status +
+          (r.paymentId ? ' · payment ' + r.paymentId : '') + (r.txid ? ' · tx ' + r.txid : '') +
+          ' · ' + new Date(r.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        recEl.appendChild(li);
+      });
+    }
+    var disputeEl = el('circle-dispute');
+    if (disputeEl) {
+      var unpaidNow = c.members.filter(function (m) { return !(c.contributions[String(c.currentCycle)] || {})[m.uid]; })
+        .map(function (m) { return m.username; });
+      disputeEl.textContent = 'SaveCircle does not guarantee a payout. If a member does not pay, the receiver receives only the amount actually collected. ' +
+        (unpaidNow.length ? 'Unpaid this round: ' + unpaidNow.join(', ') + '. ' : 'Everyone has paid this round. ') +
+        'To dispute a record: compare the payment ID / transaction ID above with your Pi Wallet receipt, share that receipt with the circle creator, and do not pay again for the same round — retries cannot credit it twice. The creator may wait for payment or close the round early; the history then shows the partial pot and who was unpaid.';
+    }
     showView('circle');
   }
 
@@ -917,7 +979,7 @@
   });
 
   // Sandbox flag for the status line (mirrors index.html SANDBOX).
-  window.__piSandbox = true;
+  window.__piSandbox = false; // production Mainnet; demo mode is separate (no Pi SDK)
 
   render();
 })();

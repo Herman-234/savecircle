@@ -22,6 +22,11 @@
  *   onReadyForServerApproval   -> POST /api/approve   { paymentId }
  *   onReadyForServerCompletion -> POST /api/complete  { paymentId, txid }
  * Mark the round "paid" ONLY after /complete returns 200.
+ * Idempotency: credit through server/payment-ledger.js (unique
+ * circle+round+uid, paymentId, txid) backed by a persistent DB in
+ * production, so a retried /complete cannot credit the same round twice.
+ * A confirmed Mainnet transfer still requires owner Developer Console
+ * registration, App Wallet, API key (Secure Vault) and deployed server.
  */
 
 // Example: Node (Express-style) handler sketches. Adapt to your host.

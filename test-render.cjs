@@ -467,9 +467,16 @@ function check(name, ok, detail) {
   const early = await page.evaluate(() => ({
     round: (document.getElementById('circle-round') || {}).textContent,
     historyText: (document.getElementById('circle-history') || {}).textContent,
+    due: (document.getElementById('circle-due') || {}).textContent,
+    receipts: (document.getElementById('circle-receipts') || {}).textContent,
+    dispute: (document.getElementById('circle-dispute') || {}).textContent,
   }));
   check('close early advances the round', /Round 2/.test(early.round), JSON.stringify(early));
   check('close early records collected pot (5 of 10 Pi)', /5 of 10 Pi/.test(early.historyText) && /closed early, partial/.test(early.historyText), early.historyText);
+  check('history reconciles paid/unpaid/receipts', /Paid:/.test(early.historyText) && /Unpaid:/.test(early.historyText) && /Receipts:/.test(early.historyText), early.historyText);
+  check('next due date shown', /next contribution/i.test(early.due), early.due);
+  check('payment record receipts shown', /Round 1/.test(early.receipts) && /demo-simulated/.test(early.receipts), early.receipts);
+  check('unpaid/dispute/no-guarantee explained', /does not guarantee a payout/.test(early.dispute) && /To dispute/.test(early.dispute), early.dispute);
 
   // 14. Landing screenshot (preview image material)
   await page.click('[data-nav="landing"]');
