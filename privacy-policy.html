@@ -9,36 +9,88 @@
 <body>
   <main>
     <h1>Privacy Policy — SaveCircle</h1>
-    <p class="muted">Last updated: 20 November 2026. SaveCircle is an independent entry for the Pi Next hackathon.</p>
+    <p class="muted">Last updated: 25 December 2026. SaveCircle is an independent rotating
+      savings circle (arisan) app for Pi Pioneers. It is not operated by Pi Network.</p>
 
-    <h2>What we collect</h2>
-    <p>SaveCircle uses <strong>Pi Authentication only</strong>. When you sign in, we receive your Pi
-      username and an app-specific user ID from the Pi SDK. We do <strong>not</strong> ask for your
-      email, password, phone number, or any government ID. We do not use any other login method.</p>
+    <h2>What we collect through Pi Authentication</h2>
+    <p>SaveCircle signs you in with Pi Authentication only. With your approval in Pi Browser,
+      the Pi SDK may share your Pi <strong>username</strong>, your app-specific Pi user ID
+      (<strong>uid</strong>), and — under the <strong>wallet_address</strong> scope — the public
+      address of your Pi wallet. We do <strong>not</strong> ask for your email, password, phone
+      number, government ID, or wallet passphrase, and we never need them.</p>
+    <p>When you register on our Testnet page, your browser sends your uid, username, and Pi
+      access token to our server endpoint (<code>/api/register</code>) so the server can verify
+      your identity with the Pi Platform API (<code>GET /v2/me</code>). The access token is used
+      only for that verification check; that endpoint does not store it in an app database.</p>
 
-    <h2>What is stored, and where</h2>
-    <p>In this version, your circles, members and contribution records are stored
-      <strong>on your own device</strong> (browser local storage). Nothing is sent to a SaveCircle
-      server, because there is no SaveCircle server. If a future version adds a server (for example
-      to approve Pi payments), this policy will be updated before that version ships.</p>
+    <h2>Our server and App-to-User (A2U) payments</h2>
+    <p>SaveCircle operates a server. It is used to verify Pi sign-ins, to approve and complete
+      Pi payments, and to send App-to-User (A2U) payments from the SaveCircle app wallet —
+      for example paying a circle's pot to the round winner, refunding a cancelled circle, or,
+      on Testnet, sending small Test-Pi verification payments to registered testers.</p>
+    <p>For an A2U payment, our server sends the recipient's uid and the amount to the Pi
+      Platform API, which creates the payment and returns the recipient's wallet address.
+      Our server then signs the blockchain transaction with the <em>app wallet's</em> key
+      (kept only in server environment variables, never in the browser), submits it to the
+      Pi blockchain, and completes the payment with Pi using the transaction ID (txid).
+      SaveCircle never sees or signs with <em>your</em> wallet passphrase.</p>
+    <p>We keep an operational payment ledger recording the username and uid, wallet address,
+      amount, Pi payment identifier, txid, payment status, and timestamps. This ledger is how
+      we prove each payout happened once, prevent double payment, and answer disputes.</p>
 
-    <h2>Payments</h2>
-    <p>Contributions are made in <strong>Pi only</strong>, through the official Pi Wallet payment
-      flow. SaveCircle never sees your wallet passphrase and never moves Pi on your behalf.</p>
+    <h2>Contributions (User-to-App payments)</h2>
+    <p>Contributions are made in Pi through the official Pi Wallet payment flow. Our server
+      approves and completes those payments through the Pi Platform API using the payment
+      identifier and txid, and checks the amount and payment metadata before crediting a round.</p>
+
+    <h2>Circle records</h2>
+    <p>To run a circle, SaveCircle records circle membership, round order, due dates,
+      contribution amounts, and payment status (paid or unpaid). Some circle data is stored
+      on your own device (browser local storage). Payment and payout records described above
+      are kept on our server.</p>
+
+    <h2>Blockchain data is public</h2>
+    <p>Pi blockchain transactions are public and permanent. Wallet addresses, amounts, and
+      txids of contributions and payouts can be seen by anyone on the Pi blockchain and
+      cannot be deleted by us.</p>
+
+    <h2>Who processes data for us</h2>
+    <ul>
+      <li><strong>Pi Network / Pi Platform API</strong> — authentication and payment processing.</li>
+      <li><strong>Vercel</strong> — hosting of our server endpoints; like any host, it may
+        process technical request logs (such as IP address and timestamps) to run and
+        secure the service.</li>
+      <li><strong>GitHub Pages</strong> — hosting of the public app pages.</li>
+    </ul>
 
     <h2>What we do not do</h2>
     <ul>
-      <li>No sale or sharing of personal data with third parties.</li>
-      <li>No tracking across other apps or websites.</li>
-      <li>No redirection to external sites for core features.</li>
-      <li>No collection of data beyond what is needed to run your circles.</li>
+      <li>We do <strong>not sell</strong> your personal data.</li>
+      <li>We do not share your personal data with advertisers or data brokers.</li>
+      <li>We do not track you across other apps or websites.</li>
+      <li>We do not collect data beyond what is needed to run circles and payments.</li>
     </ul>
 
+    <h2>Retention and your choices</h2>
+    <p>Payment ledger records are kept as long as needed to operate circles, prevent double
+      payment, resolve disputes, and meet legal or accounting obligations. You may contact us
+      to ask what data we hold about you or to request deletion of records we control;
+      blockchain transactions themselves cannot be deleted.</p>
+
+    <h2>Security</h2>
+    <p>Server API keys and the app wallet key live only in server environment variables.
+      The A2U endpoint requires an admin token. Never send your wallet passphrase to
+      SaveCircle or anyone else — we will never ask for it.</p>
+
     <h2>Children</h2>
-    <p>SaveCircle is intended for Pi Pioneers, who hold a Pi account under Pi Network's own terms.</p>
+    <p>SaveCircle is intended for Pi Pioneers who hold a Pi account under Pi Network's own terms.</p>
+
+    <h2>Changes</h2>
+    <p>If how we handle data changes materially — for example when Mainnet A2U payouts begin —
+      this policy will be updated and the date above changed.</p>
 
     <h2>Contact</h2>
-    <p>Questions about this policy can be raised through the app's listing in the Pi Ecosystem Directory once published.</p>
+    <p>Questions about this policy: <a href="mailto:reyrehan313@gmail.com">reyrehan313@gmail.com</a></p>
 
     <p><a href="index.html">&larr; Back to SaveCircle</a></p>
   </main>
