@@ -30,7 +30,7 @@
   btn.addEventListener('click', function(){
     if (typeof window.Pi === 'undefined') { show('Buka halaman ini di dalam <b>Pi Browser</b> ya.'); return; }
     btn.disabled = true; show('Menghubungkan ke Pi…');
-    Pi.authenticate(['username','payments'], function(payment){
+    Pi.authenticate(['username','payments','wallet_address'], function(payment){
       show('Ada pembayaran tes yang belum selesai: ' + payment.identifier + '. Hubungi pengundang Anda.');
     }).then(function(auth){
       return fetch('/api/register', { method:'POST', headers:{'Content-Type':'application/json'},
