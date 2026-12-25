@@ -142,8 +142,16 @@ module.exports = async (req, res) => {
     }
 
     stage = 'submit_tx';
+    // Pi Testnet base fee is 100000 stroops (0.01 Pi), not Stellar's 100.
+    // BASE_FEE caused tx_insufficient_fee. Read live fee stats, floor 100000.
+    let fee = 200000;
+    try {
+      const stats = await server.feeStats();
+      const p90 = Number(stats.fee_charged && stats.fee_charged.p90);
+      if (p90 > 0) fee = Math.max(200000, p90);
+    } catch (e) { /* keep floor */ }
     const builder = new StellarSdk.TransactionBuilder(account, {
-      fee: StellarSdk.BASE_FEE,
+      fee: String(fee),
       networkPassphrase: NETWORK_PASSPHRASE,
     });
     if (destExists) {
